@@ -1,0 +1,8 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="../SDL-release-3.4.22/SDL-release-3.4.22/VisualC/SDL/SDL.vcxproj" Id="81ce8daf-ebb2-4761-8e45-b71abcca8c68" />
+  <Project Path="conway_SDL.vcxproj" Id="edb13a98-16ef-4ff6-be74-1b8758630099" />
+</Solution>
