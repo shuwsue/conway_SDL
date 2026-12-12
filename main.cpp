@@ -4,6 +4,8 @@
 
 #include <vector>
 
+static bool pause = false;
+
 const int  DELAY_MS = 100;
 bool WRAP = true;
 const float P_ALIVE = 0.2;
@@ -13,7 +15,9 @@ const unsigned int CONWAY_GAMES_HEIGHT = 100U;
 const unsigned int CONWAY_GAMES_WIDTH = 100U;
 const unsigned int CONWAY_MATRIX_SIZE = (CONWAY_GAMES_HEIGHT * CONWAY_GAMES_WIDTH);
 
-const unsigned int SDL_WINDOW_HEIGHT = (CELL_SIZE_IN_PIXELS * CONWAY_GAMES_HEIGHT);
+const unsigned int WORD_HIEGHT = 60;
+
+const unsigned int SDL_WINDOW_HEIGHT = (CELL_SIZE_IN_PIXELS * CONWAY_GAMES_HEIGHT) + WORD_HIEGHT;
 const unsigned int SDL_WINDOW_WIDTH = (CELL_SIZE_IN_PIXELS *	CONWAY_GAMES_WIDTH);
 
 
@@ -115,14 +119,27 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[]) {
     return SDL_APP_CONTINUE;
 }
 
+
+
 SDL_AppResult SDL_AppEvent(void* appstate, SDL_Event* event) {
-    if (event->type == SDL_EVENT_QUIT) {
-        return SDL_APP_SUCCESS;
+    if (event->type == SDL_EVENT_KEY_DOWN && !event->key.repeat) {
+        switch (event->key.key) {
+        case SDLK_SPACE:
+            pause = !pause;
+            break;
+
+        case SDLK_ESCAPE:
+            return SDL_APP_SUCCESS;
+        }
     }
     return SDL_APP_CONTINUE;
 }
 
 SDL_AppResult SDL_AppIterate(void *appstate) {
+    if (pause) {
+        return SDL_APP_CONTINUE;
+    }
+
     AppState* as = (AppState*)appstate;
     GameContext* gc = &(as->game);
     const Uint64 now = SDL_GetTicks();
@@ -150,6 +167,10 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
             SDL_RenderFillRect(as->renderer, &r);
         }
     }
+
+    SDL_SetRenderDrawColor(as->renderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
+    SDL_RenderDebugText(as->renderer, 0, 1224, "Press SPACE to pause.");
+    SDL_RenderDebugText(as->renderer, 0, 1248, "Press ESC to quit.");
 
     SDL_RenderPresent(as->renderer);
 
