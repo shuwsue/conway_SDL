@@ -29,6 +29,9 @@ inline int cntNeighboors(const GameContext& g, int y, int x) {  //Count the neig
                 ny = (ny + CONWAY_GAMES_HEIGHT) % CONWAY_GAMES_HEIGHT;
                 nx = (nx + CONWAY_GAMES_WIDTH) % CONWAY_GAMES_WIDTH;
             }
+            else if (ny < 0 || ny >= CONWAY_GAMES_HEIGHT || nx < 0 || nx >= CONWAY_GAMES_WIDTH) {
+                continue;
+            }
 
             cnt += g.front[ny][nx];
         }
@@ -58,11 +61,12 @@ inline void GameInit(GameContext& g) {
 
     g.front.assign(CONWAY_GAMES_HEIGHT, std::vector<uint8_t>(CONWAY_GAMES_WIDTH));
     g.back.assign(CONWAY_GAMES_HEIGHT, std::vector<uint8_t>(CONWAY_GAMES_WIDTH));
+    g.generation = 0;
 
     for (int y = 0; y < CONWAY_GAMES_HEIGHT; y++) {
         for (int x = 0; x < CONWAY_GAMES_WIDTH; x++) {
             //g.front[y][x] = (SDL_randf() <= P_ALIVE) ? 1 : 0;
-            g.front[x][y] = 0;
+            g.front[y][x] = 0;
         }
     }
 }

@@ -17,7 +17,10 @@ struct AppState {
     SDL_Window* window;
     SDL_Renderer* renderer;
     GameContext game;
+    SaveSystem sav;
     Uint64 last_step;
+
+    AppState() : sav(game) {}
 };
 
 
@@ -36,7 +39,7 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[]) {
         return SDL_APP_FAILURE;
     }
 
-    AppState* as = new AppState{};
+    AppState* as = new AppState {};
     if (!as) {
         return SDL_APP_FAILURE;
     }
@@ -51,6 +54,7 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[]) {
     SDL_SetRenderLogicalPresentation(as->renderer, SDL_WINDOW_WIDTH, SDL_WINDOW_HEIGHT, SDL_LOGICAL_PRESENTATION_LETTERBOX);
 
     GameInit(as->game);
+    as->sav.save();
 
     as->last_step = SDL_GetTicks();
 
@@ -74,21 +78,43 @@ SDL_AppResult SDL_AppEvent(void* appstate, SDL_Event* event) {
         case SDLK_RETURN:
             if (pause) {
                 step(as->game);
+                as->sav.save();
                 as->last_step = SDL_GetTicks();
             }
             break;
+        case SDLK_BACKSPACE:
+            if (pause) {
+                as->sav.undo();
+            }
+            break;
+        case SDLK_Y:
+            if (pause) {
+                as->sav.redo();
+            }
+            break;
+        case SDLK_R:
+            if (pause) {
+                as->sav.reset();
+            }
+            break;
         }
+        
     }
     else if (event->type == SDL_EVENT_MOUSE_BUTTON_DOWN && event->button.button == SDL_BUTTON_LEFT) {
         if (pause) {
             float mouseX = event->button.x;
             float mouseY = event->button.y;
+            const float gridPixelWidth = CELL_SIZE_IN_PIXELS * CONWAY_GAMES_WIDTH;
+            const float gridPixelHeight = CELL_SIZE_IN_PIXELS * CONWAY_GAMES_HEIGHT;
 
-            int gridX = (int)(mouseX / CELL_SIZE_IN_PIXELS);
-            int gridY = (int)(mouseY / CELL_SIZE_IN_PIXELS);
+            if (mouseX >= 0 && mouseY >= 0 && mouseX < gridPixelWidth && mouseY < gridPixelHeight) {
+                int gridX = static_cast<int>(mouseX / CELL_SIZE_IN_PIXELS);
+                int gridY = static_cast<int>(mouseY / CELL_SIZE_IN_PIXELS);
 
-            auto& cell = as->game.front[gridY][gridX];
-            cell = cell ? 0 : 1;
+                auto& cell = as->game.front[gridY][gridX];
+                cell = cell ? 0 : 1;
+                as->sav.save();
+            }
         }
     }
 
@@ -108,6 +134,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
     if (!pause) {
         while ((now - as->last_step) >= DELAY_MS) {
             step(*gc);
+            as->sav.save();
             as->last_step += DELAY_MS;
         }
     }
@@ -129,8 +156,8 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
     SDL_SetRenderDrawColor(as->renderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
     SDL_RenderDebugText(as->renderer, 0, 1236, "Press SPACE to pause.");
     SDL_RenderDebugText(as->renderer, 0, 1248, "Press ESC to quit.");
-    SDL_RenderDebugText(as->renderer, 0, 1260, "Press Enter to get next Gen.");
-    SDL_RenderDebugText(as->renderer, 0, 1272, "Press MOUSE1 to change the cell's state.");
+    SDL_RenderDebugText(as->renderer, 0, 1260, "Enter: step | Backspace: undo | Y: redo");
+    SDL_RenderDebugText(as->renderer, 0, 1272, "Mouse1: toggle cell | R: reset");
     std::string gen = "Gen: " + std::to_string(as->game.generation);
     const char* Gen = gen.c_str();
     SDL_RenderDebugText(as->renderer, 0, 1290, Gen);

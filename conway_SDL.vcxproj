@@ -153,6 +153,7 @@
   <ItemGroup>
     <ClInclude Include="conwaySDL.h" />
     <ClInclude Include="Game.hpp" />
+    <ClInclude Include="Save.hpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
