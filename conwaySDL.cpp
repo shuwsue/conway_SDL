@@ -1,21 +1,10 @@
 #define SDL_MAIN_USE_CALLBACKS 1
-#include <SDL3/SDL.h>
-#include <SDL3/SDL_main.h>
 
-#include <vector>
-#include <string>
+#include "conwaySDL.h"
 
 static bool pause = true;
-static bool mouse = false;
 
 const int  DELAY_MS = 100;
-bool WRAP = true;
-const float P_ALIVE = 0.2;
-
-const int CELL_SIZE_IN_PIXELS = 12;
-const unsigned int CONWAY_GAMES_HEIGHT = 100U;
-const unsigned int CONWAY_GAMES_WIDTH = 100U;
-const unsigned int CONWAY_MATRIX_SIZE = (CONWAY_GAMES_HEIGHT * CONWAY_GAMES_WIDTH);
 
 const unsigned int WORD_HIEGHT = 100;
 
@@ -23,14 +12,6 @@ const unsigned int SDL_WINDOW_HEIGHT = (CELL_SIZE_IN_PIXELS * CONWAY_GAMES_HEIGH
 const unsigned int SDL_WINDOW_WIDTH = (CELL_SIZE_IN_PIXELS *	CONWAY_GAMES_WIDTH);
 
 
-using Grid = std::vector<std::vector<uint8_t>>;
-
-struct GameContext {
-    Grid front;
-    Grid back;
-
-    int generation = 0;
-};
 
 struct AppState {
     SDL_Window* window;
@@ -39,59 +20,13 @@ struct AppState {
     Uint64 last_step;
 };
 
-int cntNeighboors(const GameContext& g, int y, int x) {
-    int cnt = 0;
 
-    for (int dy = -1; dy <= 1; dy++) {
-        for (int dx = -1; dx <= 1; dx++) {
-            if (dy == 0 && dx == 0) continue;
-            int ny = y + dy, nx = x + dx;
-            if (WRAP) {
-                ny = (ny + CONWAY_GAMES_HEIGHT) % CONWAY_GAMES_HEIGHT;
-                nx = (nx + CONWAY_GAMES_WIDTH) % CONWAY_GAMES_WIDTH;
-            }
-
-            cnt += g.front[ny][nx];
-        }
-    }
-
-    return cnt;
-}
-
-void step(GameContext& g) {
-    for (int y = 0; y < CONWAY_GAMES_HEIGHT; y++) {
-        for (int x = 0; x < CONWAY_GAMES_WIDTH; x++) {
-            int n = cntNeighboors(g, y, x);
-
-            if (g.front[y][x]) g.back[y][x] = (n == 2 || n == 3) ? 1 : 0;
-            else g.back[y][x] = (n == 3) ? 1 : 0;
-        }
-    }
-
-    Grid temp = g.front;
-    g.front = g.back;
-    g.back = temp;
-    g.generation++;
-}
 
 static void set_rect_xy(SDL_FRect& r, short x, short y) {
     r.y = float(y * CELL_SIZE_IN_PIXELS);
     r.x = float(x * CELL_SIZE_IN_PIXELS);
 }
 
-void GameInit(GameContext& g) {
-    SDL_srand(0);
-
-    g.front.assign(CONWAY_GAMES_HEIGHT, std::vector<uint8_t>(CONWAY_GAMES_WIDTH));
-    g.back.assign(CONWAY_GAMES_HEIGHT, std::vector<uint8_t>(CONWAY_GAMES_WIDTH));
-
-    for (int y = 0; y < CONWAY_GAMES_HEIGHT; y++) {
-        for (int x = 0; x < CONWAY_GAMES_WIDTH; x++) {
-            //g.front[y][x] = (SDL_randf() <= P_ALIVE) ? 1 : 0;
-            g.front[x][y] = 0;
-        }
-    }
-}
 
 SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[]) {
     SDL_SetAppMetadata("Conway life game", "1.0", "com.example.renderer-clear");
