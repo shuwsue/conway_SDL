@@ -112,7 +112,16 @@ SDL_AppResult SDL_AppEvent(void* appstate, SDL_Event* event) {
                 int gridY = static_cast<int>(mouseY / CELL_SIZE_IN_PIXELS);
 
                 auto& cell = as->game.front[gridY][gridX];
-                cell = cell ? 0 : 1;
+                switch (cell) {
+                case 0:
+                    cell = 2;
+                    break;
+                case 1:
+                    break;
+                case 2:
+                    cell = 0;
+                    break;
+                }
                 as->sav.save();
             }
         }
@@ -147,8 +156,10 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
             ct = gc->front[i][j];
             set_rect_xy(r, j, i);
             if (ct == 0) continue;
-            else
+            else if (ct == 1)
                 SDL_SetRenderDrawColor(as->renderer, 0, 128, 0, SDL_ALPHA_OPAQUE);
+            else 
+                SDL_SetRenderDrawColor(as->renderer, 128, 0, 0, SDL_ALPHA_OPAQUE);
             SDL_RenderFillRect(as->renderer, &r);
         }
     }
