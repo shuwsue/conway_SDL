@@ -11,8 +11,6 @@ const unsigned int WORD_HIEGHT = 100;
 const unsigned int SDL_WINDOW_HEIGHT = (CELL_SIZE_IN_PIXELS * CONWAY_GAMES_HEIGHT) + WORD_HIEGHT;
 const unsigned int SDL_WINDOW_WIDTH = (CELL_SIZE_IN_PIXELS *	CONWAY_GAMES_WIDTH);
 
-
-
 struct AppState {
     SDL_Window* window;
     SDL_Renderer* renderer;
@@ -112,14 +110,16 @@ SDL_AppResult SDL_AppEvent(void* appstate, SDL_Event* event) {
                 int gridY = static_cast<int>(mouseY / CELL_SIZE_IN_PIXELS);
 
                 auto& cell = as->game.front[gridY][gridX];
-                switch (cell) {
+                switch (cell.first) {
                 case 0:
-                    cell = 2;
+                    cell.first = 2;
+                    cell.second = 1;
                     break;
                 case 1:
                     break;
                 case 2:
-                    cell = 0;
+                    cell.first = 0;
+                    cell.second = 0;
                     break;
                 }
                 as->sav.save();
@@ -153,7 +153,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
     SDL_RenderClear(as->renderer);
     for (i = 0; i < CONWAY_GAMES_HEIGHT; i++) {
         for (j = 0; j < CONWAY_GAMES_WIDTH; j++) {
-            ct = gc->front[i][j];
+            ct = gc->front[i][j].first;
             set_rect_xy(r, j, i);
             if (ct == 0) continue;
             else if (ct == 1)
