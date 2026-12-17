@@ -17,6 +17,7 @@ public:
 	Grid back;
 
 	int generation;
+    bool changeable = false;
 };
 
 inline int cntNeighboors(const GameContext& g, int y, int x) {
@@ -61,10 +62,12 @@ inline void chgNeighboors(GameContext& g, int y, int x) {
 }
 
 inline bool checkAge(GameContext& g, int y, int x) {
-    return (g.front[y][x].second < 100);
+    return (g.front[y][x].second < 200);
 }
 
 inline void step(GameContext& g) {
+    g.changeable = false;
+
     for (int y = 0; y < CONWAY_GAMES_HEIGHT; y++) {
         for (int x = 0; x < CONWAY_GAMES_WIDTH; x++) {
             if (g.front[y][x].first == 1) {
@@ -134,4 +137,6 @@ inline void GameInit(GameContext& g) {
             //g.front[y][x] = 0;
         }
     }
+
+    g.changeable = true;
 }

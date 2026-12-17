@@ -3,11 +3,11 @@
 #include "conwaySDL.h"
 
 static bool pause = true;
-
 const int  DELAY_MS = 100;
+static unsigned int Max_time = 200;
+static bool is_win = true;
 
 const unsigned int WORD_HIEGHT = 100;
-
 const unsigned int SDL_WINDOW_HEIGHT = (CELL_SIZE_IN_PIXELS * CONWAY_GAMES_HEIGHT) + WORD_HIEGHT;
 const unsigned int SDL_WINDOW_WIDTH = (CELL_SIZE_IN_PIXELS *	CONWAY_GAMES_WIDTH);
 
@@ -99,6 +99,10 @@ SDL_AppResult SDL_AppEvent(void* appstate, SDL_Event* event) {
         
     }
     else if (event->type == SDL_EVENT_MOUSE_BUTTON_DOWN && event->button.button == SDL_BUTTON_LEFT) {
+        if (!as->game.changeable) {
+            return SDL_APP_CONTINUE;
+        }
+
         if (pause) {
             float mouseX = event->button.x;
             float mouseY = event->button.y;
@@ -140,7 +144,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
     unsigned j;
     int ct;
 
-    if (!pause) {
+    if ((!pause) && as->game.generation <= Max_time) {
         while ((now - as->last_step) >= DELAY_MS) {
             step(*gc);
             as->sav.save();
@@ -164,14 +168,36 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
         }
     }
 
-    SDL_SetRenderDrawColor(as->renderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
-    SDL_RenderDebugText(as->renderer, 0, 1236, "Press SPACE to pause.");
-    SDL_RenderDebugText(as->renderer, 0, 1248, "Press ESC to quit.");
-    SDL_RenderDebugText(as->renderer, 0, 1260, "Enter: step | Backspace: undo | Y: redo");
-    SDL_RenderDebugText(as->renderer, 0, 1272, "Mouse1: toggle cell | R: reset");
-    std::string gen = "Gen: " + std::to_string(as->game.generation);
-    const char* Gen = gen.c_str();
-    SDL_RenderDebugText(as->renderer, 0, 1290, Gen);
+    if (as->game.generation <= Max_time) {
+        SDL_SetRenderDrawColor(as->renderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
+        SDL_RenderDebugText(as->renderer, 0, 1236, "Press SPACE to pause.");
+        SDL_RenderDebugText(as->renderer, 0, 1248, "Press ESC to quit.");
+        SDL_RenderDebugText(as->renderer, 0, 1260, "Enter: step | Backspace: undo | Y: redo");
+        SDL_RenderDebugText(as->renderer, 0, 1272, "Mouse1: toggle cell | R: reset");
+        std::string gen = "Gen: " + std::to_string(as->game.generation);
+        const char* Gen = gen.c_str();
+        SDL_RenderDebugText(as->renderer, 0, 1290, Gen);
+    }
+    else {
+        pause = true;
+        SDL_SetRenderDrawColor(as->renderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
+        SDL_RenderDebugText(as->renderer, 0, 1236, "Game ends");
+        for (int i = 0; i < CONWAY_GAMES_HEIGHT; i++) {
+            for (int j = 0; j < CONWAY_GAMES_WIDTH; j++) {
+                if (as->game.front[i][j].first == 1) {
+                    is_win = false;
+                    break;
+                }
+            }
+            if (!is_win) {
+                break;
+            }
+        }
+        if (is_win)
+            SDL_RenderDebugText(as->renderer, 0, 1248, "You win");
+        else
+            SDL_RenderDebugText(as->renderer, 0, 1248, "You lose");
+    }
 
     
     SDL_RenderPresent(as->renderer);
