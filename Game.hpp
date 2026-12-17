@@ -17,7 +17,7 @@ public:
 	Grid back;
 
 	int generation;
-    bool changeable = false;
+    bool changeable;
 };
 
 inline int cntNeighboors(const GameContext& g, int y, int x) {
